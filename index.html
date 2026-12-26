@@ -205,6 +205,12 @@ html[lang="nl"] main { overflow-wrap: anywhere; hyphens: auto; }
 }
 details { border-top: 1px solid var(--cp-border); }
 summary { cursor: pointer; padding: 12px 0; font-weight: 600; }
+details table { width: 100%; border-collapse: collapse; margin-bottom: 16px; font-size: 15px; }
+details :is(th, td) { text-align: left; vertical-align: top; padding: 8px; border-top: 1px solid var(--cp-border); }
+details tbody th { width: 36%; overflow-wrap: anywhere; }
+.phishing { border-left: 3px solid var(--cp-accent); padding-left: 14px; margin-top: 16px; }
+.phishing ul { margin: 0; padding-left: 20px; }
+.phishing li + li { margin-top: 6px; }
 summary::marker { color: var(--cp-accent); }
 .step { text-transform: uppercase; font-weight: 700; letter-spacing: .1em; font-size: 13px; margin-bottom: 8px; }
 .principles {
@@ -435,10 +441,39 @@ footer { margin: 32px 0; padding-top: 16px; border-top: 1px solid var(--cp-borde
     <details>
       <summary data-nl="Wat is tweestapsverificatie (2FA)?">What is two-factor authentication (2FA)?</summary>
       <p data-nl="Je bewijst op twee verschillende manieren wie je bent. Eerst voer je bijvoorbeeld je wachtwoord in, iets wat je weet. Daarna vul je een tijdelijke code in van je telefoon, iets wat je hebt. Dit heet ook tweefactorauthenticatie.">It's a way to prove it's you using two different things. For example, you type a password you know, then enter a temporary code from a phone you have. Some sites call this two-step verification.</p>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col" data-nl="Aanmeldmethode">Sign-in method</th>
+            <th scope="col" data-nl="Wanneer kies je deze?">When to use it</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row" data-nl="Passkey of FIDO2-beveiligingssleutel">Passkey or FIDO2 security key</th>
+            <td data-nl="Eerste keuze. Werkt niet op een nagemaakte website.">First choice. It won't work on a lookalike site.</td>
+          </tr>
+          <tr>
+            <th scope="row" data-nl="Wachtwoord + authenticatie-app">Password + authenticator app</th>
+            <td data-nl="Een goed alternatief. Vul een code alleen in op de echte website.">A good alternative. Only enter a code on the genuine site.</td>
+          </tr>
+          <tr>
+            <th scope="row" data-nl="Wachtwoord + sms-code">Password + SMS code</th>
+            <td data-nl="Beter dan alleen een wachtwoord als dit de enige tweede stap is.">Better than a password alone if this is the only second step available.</td>
+          </tr>
+          <tr>
+            <th scope="row" data-nl="Alleen een wachtwoord">Password alone</th>
+            <td data-nl="Geen 2FA. Voeg waar mogelijk een tweede stap toe.">Not 2FA. Add a second step whenever possible.</td>
+          </tr>
+        </tbody>
+      </table>
+      <p data-nl="Een passkey die je op je toestel ontgrendelt, kan het wachtwoord én de aparte verificatiecode vervangen.">A passkey you unlock on your device can replace both the password and a separate verification code.</p>
     </details>
     <details>
       <summary data-nl="Wat is een passkey?">What is a passkey?</summary>
       <p data-nl="Een passkey is een digitale sleutel voor één account. Je bewaart die op je toestel of in een wachtwoordmanager. In plaats van een wachtwoord in te typen, ontgrendel je de sleutel met je gezicht, vingerafdruk of pincode. De website krijgt je pincode of vingerafdruk nooit te zien.">It's a digital key for one account, saved on your device or in a password manager. Instead of typing a password, you unlock the key with your face, fingerprint or device PIN. The website never receives your PIN or fingerprint.</p>
+      <p data-nl="Bij elke aanmelding stuurt de website een nieuw verzoek. Je toestel ondertekent dat verzoek met je passkey. De website controleert de digitale handtekening, maar krijgt de geheime sleutel nooit te zien.">Each time you sign in, the site sends a fresh request. Your device uses the passkey to sign it. The site checks that digital signature without ever seeing your private key.</p>
+      <p data-nl="Waarom helpt dit tegen phishing? Een nepsite kan er precies zo uitzien als je bank, maar je browser controleert de domeinnaam. Op het verkeerde domein kan de nepsite de passkey van je bank niet gebruiken.">Why does this resist phishing? A fake site can look exactly like your bank, but your browser checks the domain name. On the wrong domain, the fake site can't use your bank's passkey.</p>
     </details>
     <details>
       <summary data-nl="Wat is een authenticatie-app?">What is an authenticator app?</summary>
@@ -478,7 +513,10 @@ footer { margin: 32px 0; padding-top: 16px; border-top: 1px solid var(--cp-borde
   </section>
   <section id="essential" hidden></section>
   <section id="advanced" hidden></section>
-  <footer data-nl="Deze browser bewaart alleen je vinkjes, taalkeuze en thema. Als je je browsergegevens wist of dit bestand verplaatst, kun je die kwijtraken. We vragen geen wachtwoorden of persoonlijke gegevens. Externe links openen in een nieuw tabblad.">This browser saves only your checkmarks, language and theme. Clearing browser data or moving this file may reset them. No passwords or personal details are requested. External links open in a new tab.</footer>
+  <footer>
+    <p data-nl="Deze checklist geeft advies en controleert je accounts niet. Het percentage toont je voortgang. Ook bij 100% is je veiligheid niet gegarandeerd.">This checklist offers guidance, not a security assessment. The percentage shows your progress. Even 100% completion doesn't guarantee your accounts are secure.</p>
+    <p data-nl="Deze browser bewaart alleen je vinkjes, taalkeuze en thema. Als je je browsergegevens wist of dit bestand verplaatst, kun je die kwijtraken. We vragen geen wachtwoorden of persoonlijke gegevens. Externe links openen in een nieuw tabblad.">This browser saves only your checkmarks, language and theme. Clearing browser data or moving this file may reset them. No passwords or personal details are requested. External links open in a new tab.</p>
+  </footer>
 </main>
 <script>
 const audits = {
@@ -509,15 +547,16 @@ const audits = {
       {
         title: "Set up your password manager",
         nlTitle: "Stel je wachtwoordmanager in",
-        why: "Use it to create, save and fill in passwords for you.",
-        nlWhy: "Laat je wachtwoordmanager wachtwoorden maken, bewaren en invullen.",
+        why: "Your password manager unlocks other accounts. Make sure you can recover it even without your phone.",
+        nlWhy: "Je wachtwoordmanager geeft toegang tot je andere accounts. Zorg dat je er ook zonder je telefoon in kunt.",
         links: {
           "Google Password Manager": "https://passwords.google.com/",
           "Apple Passwords help": "https://support.apple.com/passwords"
         },
         tasks: {
           manager: "Choose a password manager. The one built into your browser or phone is a good starting point.",
-          protect: "Protect its account with a unique password and two-step verification.",
+          protect: "Use a strong, unique password and two-step verification for your password manager account.",
+          screenLock: "Set a screen lock on your devices using a PIN, fingerprint or face recognition.",
           autofill: "Turn on password saving and automatic filling on your personal devices."
         }
       },
@@ -567,6 +606,7 @@ const audits = {
           devices: "Review signed-in devices and recent activity on each account.",
           master: "Check that your password manager (such as Bitwarden) has a strong, unique master passphrase.",
           factor: "Enable 2FA for your password manager using a method you can access outside the vault.",
+          screenLock: "Lock devices that can open your vault with a PIN, fingerprint or face recognition.",
           microsoft: "Protect the account you use on your devices (such as Apple, Google or Microsoft) with a passkey or 2FA.",
           codes: "Store recovery codes securely outside the accounts they unlock."
         }
@@ -641,7 +681,8 @@ const dutchTasks = {
     access: "Ga na hoe je weer toegang krijgt als je je telefoon verliest.",
     password: "Kies voor je e-mail een sterk wachtwoord dat je nergens anders gebruikt.",
     manager: "Kies een wachtwoordmanager. Die van je browser of telefoon is een goed begin.",
-    protect: "Beveilig het bijbehorende account met een uniek wachtwoord en tweestapsverificatie.",
+    protect: "Beveilig je wachtwoordmanager met een sterk, uniek wachtwoord en tweestapsverificatie.",
+    screenLock: "Stel op je toestellen een schermvergrendeling in met een pincode, vingerafdruk of gezichtsherkenning.",
     autofill: "Zet op je eigen toestellen het opslaan en automatisch invullen van wachtwoorden aan.",
     financial: "Bankieren en beleggen: controleer of de aanbevolen beveiliging voor het aanmelden aanstaat.",
     digitalId: "Overheid en digitale identiteit: controleer of je bij het aanmelden je identiteit moet bevestigen, bijvoorbeeld via itsme.",
@@ -653,6 +694,7 @@ const dutchTasks = {
     devices: "Bekijk voor elk account de aangemelde toestellen en recente activiteit.",
     master: "Controleer of het hoofdwachtwoord van je wachtwoordmanager (zoals Bitwarden) sterk en uniek is.",
     factor: "Zet tweestapsverificatie aan voor je wachtwoordmanager. Kies een tweede stap die ook zonder toegang tot je kluis werkt.",
+    screenLock: "Vergrendel toestellen die toegang hebben tot je kluis met een pincode, vingerafdruk of gezichtsherkenning.",
     microsoft: "Beveilig het account dat je op je toestellen gebruikt (zoals Apple, Google of Microsoft) met een passkey of 2FA.",
     codes: "Bewaar herstelcodes op een veilige plek buiten de accounts waarvoor ze dienen.",
     breach1: "Controleer je belangrijkste e-mailadres op Have I Been Pwned.",
@@ -743,18 +785,19 @@ function addAccountReview(card) {
 
   const keep = add(accounts, "li");
   add(keep, "strong", "Yes", "", "Ja");
-  add(keep, "b", "Is the password strong and unique?", "", "Is het wachtwoord sterk en uniek?");
+  add(keep, "b", "Is the password strong, unique and free of known leaks?", "",
+    "Is het wachtwoord sterk, uniek en voor zover je weet niet gelekt?");
   const passwords = add(keep, "ul");
   const unchanged = add(passwords, "li");
   add(unchanged, "strong", "Yes", "", "Ja");
   add(unchanged, "b", "Keep the password", "", "Behoud het wachtwoord");
-  add(unchanged, "small", "If it's already saved in your password manager, you're done.", "",
-    "Staat het al in je wachtwoordmanager? Dan ben je klaar.");
+  add(unchanged, "small", "Save it in your password manager if it's not there yet.", "",
+    "Sla het op in je wachtwoordmanager als het daar nog niet staat.");
   const change = add(passwords, "li");
-  add(change, "strong", "No", "", "Nee");
+  add(change, "strong", "No / Not sure → ", "", "Nee / Ik twijfel → ");
   add(change, "b", "Change the password", "", "Wijzig het wachtwoord");
-  add(change, "small", "Generate and save a new one. Do this for leaked passwords too.", "",
-    "Laat een nieuw wachtwoord maken en opslaan. Doe dit ook bij een gelekt wachtwoord.");
+  add(change, "small", "Have your password manager generate and save a new one.", "",
+    "Laat je wachtwoordmanager een nieuw wachtwoord maken en opslaan.");
 }
 
 function buildChecklist(name, audit) {
@@ -817,6 +860,8 @@ function buildChecklist(name, audit) {
     if (name === "essential" && index === 0) {
       addTask(card, "main2fa", "Required: turn on two-factor authentication (2FA) for your main email account.",
         "Verplicht: zet tweestapsverificatie (2FA) aan voor je belangrijkste e-mailaccount.");
+      addTask(card, "codes", "Keep recovery codes somewhere safe outside the account, such as on paper. If there are no codes, check your backup sign-in method.",
+        "Bewaar herstelcodes veilig buiten het account, bijvoorbeeld op papier. Zijn er geen codes? Controleer dan hoe je je op een andere manier kunt aanmelden.");
       addTask(card, "biometricPasskey", "Optional but recommended: set up a passkey you unlock with your fingerprint or face.",
         "Optioneel maar aanbevolen: stel een passkey in die je ontgrendelt met je vingerafdruk of gezicht.", false);
     }
@@ -828,6 +873,14 @@ function buildChecklist(name, audit) {
       addAccountReview(card);
       addTask(card, "reviewed", "I've reviewed all accounts and saved a strong, unique password for each password-based login I kept.",
         "Ik heb alle accounts gecontroleerd. Voor elk behouden account met een wachtwoord heb ik een sterk, uniek wachtwoord opgeslagen.");
+    }
+    if (index === 0) {
+      const tip = add(card, "aside", "", "phishing");
+      add(tip, "h3", "Unexpected sign-in or security alert?", "", "Onverwachte aanmelding of beveiligingsmelding?");
+      const rules = add(tip, "ul");
+      add(rules, "li", "Never approve a sign-in you didn't start.", "", "Keur nooit een aanmelding goed die je niet zelf hebt gestart.");
+      add(rules, "li", "Open the app or website yourself instead of following a link in the message.", "",
+        "Open zelf de app of website in plaats van op een link in het bericht te klikken.");
     }
   });
 
