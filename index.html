@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Personal Security Checkup</title>
+<link rel="icon" type="image/svg+xml" sizes="any">
 <script>
   (() => {
     const param = new URLSearchParams(window.location.search).get("clawpilotTheme");
@@ -77,6 +78,8 @@ main, .bar { max-width: 880px; margin: auto; padding: 0 20px; }
 .brand, nav, .row, .links, label { display: flex; align-items: center; gap: 12px; }
 .brand { padding: 20px 0 8px; font-size: 20px; font-weight: 700; }
 svg, .step, strong { color: var(--cp-accent); }
+.brand .holiday-logo, .christmas .brand .standard-logo { display: none; }
+.christmas .brand .holiday-logo { display: block; }
 nav { gap: 20px; }
 button {
   cursor: pointer; font: inherit; font-weight: 600; padding: 10px 18px;
@@ -196,7 +199,7 @@ html[lang="nl"] main { overflow-wrap: anywhere; hyphens: auto; }
   .brand svg { flex: none; }
 }
 @media (max-width: 389px) {
-  .brand svg { display: none; }
+  .brand svg, .christmas .brand .holiday-logo { display: none; }
   .brand { font-size: 14px; }
   .preferences button { padding-inline: 6px; }
 }
@@ -324,9 +327,15 @@ footer { margin: 32px 0; padding-top: 16px; border-top: 1px solid var(--cp-borde
 <header>
   <div class="bar">
     <div class="brand">
-      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      <svg class="standard-logo" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor"
            stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M12 2 3 6v6c0 5 5 8 9 10 4-2 9-5 9-10V6Z M8 12l3 3 5-6"/>
+      </svg>
+      <svg class="holiday-logo" width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+        <path fill="var(--cp-gold)" d="M16 0 30 5v9c0 8-5 14-14 18C7 28 2 22 2 14V5Z"/>
+        <path fill="var(--cp-holly)" d="M16 2.5 27.7 6.7V14c0 6.8-4.2 12-11.7 15.4C8.5 26 4.3 20.8 4.3 14V6.7Z"/>
+        <path fill="var(--cp-snow)" d="M16 9 10 16h3l-5 6h6.5v3h3v-3H24l-5-6h3Z"/>
+        <path fill="var(--cp-gold)" d="m16 3 1.2 2.5 2.8.4-2 2 .5 2.8L16 9.4l-2.5 1.3.5-2.8-2-2 2.8-.4Z"/>
       </svg>
       <span data-nl="Persoonlijke beveiligingscheck">Personal Security Checkup</span>
     </div>
@@ -920,8 +929,24 @@ function buildChecklist(name, audit) {
 for (const [name, audit] of Object.entries(audits)) buildChecklist(name, audit);
 
 let initialLanguage = "en";
+function updateFavicon(enabled) {
+  const logo = document.querySelector(enabled ? ".holiday-logo" : ".standard-logo");
+  const icon = logo.cloneNode(true);
+  // A standalone SVG cannot inherit the page's theme colors.
+  if (enabled) {
+    Array.from(logo.children).forEach((path, index) => {
+      icon.children[index].setAttribute("fill", getComputedStyle(path).fill);
+    });
+  } else {
+    icon.setAttribute("stroke", getComputedStyle(logo).color);
+  }
+  document.querySelector('link[rel="icon"]').href =
+    "data:image/svg+xml," + encodeURIComponent(new XMLSerializer().serializeToString(icon));
+}
+
 function setChristmas(enabled) {
   document.documentElement.classList.toggle("christmas", enabled);
+  updateFavicon(enabled);
   for (const button of christmas.children) {
     button.setAttribute("aria-pressed", button.value === String(enabled));
   }
