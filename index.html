@@ -1,0 +1,919 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Personal Security Checkup</title>
+<script>
+  (() => {
+    const param = new URLSearchParams(window.location.search).get("clawpilotTheme");
+    const theme =
+      param || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    document.documentElement.setAttribute("data-theme", theme);
+  })();
+</script>
+<style>
+:root {
+  color-scheme: light;
+  --cp-bg: #f7f4ef;
+  --cp-bg-elevated: #fcfbf8;
+  --cp-surface: #ffffff;
+  --cp-surface-soft: #f5f5f5;
+  --cp-border: #dedede;
+  --cp-border-strong: #919191;
+  --cp-text: #242424;
+  --cp-text-muted: #5c5c5c;
+  --cp-text-soft: #6f6f6f;
+  --cp-accent: #b11f4b;
+  --cp-accent-hover: #9a1a41;
+  --cp-accent-soft: rgba(177, 31, 75, 0.08);
+  --cp-accent-fg: #ffffff;
+  --cp-success: #16a34a;
+  --cp-danger: #dc2626;
+  --cp-warning: #f59e0b;
+  --cp-link: #0078d4;
+  --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.12);
+  --cp-overlay: rgba(255, 255, 255, 0.8);
+  --cp-panel: rgba(255, 255, 255, 0.86);
+  --cp-panel-strong: rgba(255, 255, 255, 0.96);
+  --cp-sheen: rgba(255, 255, 255, 0.55);
+  --cp-highlight: rgba(177, 31, 75, 0.12);
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --cp-bg: #3d3b3a;
+  --cp-bg-elevated: #343231;
+  --cp-surface: #292929;
+  --cp-surface-soft: #2e2e2e;
+  --cp-border: #474747;
+  --cp-border-strong: #5f5f5f;
+  --cp-text: #dedede;
+  --cp-text-muted: #919191;
+  --cp-text-soft: #b0b0b0;
+  --cp-accent: #fd8ea1;
+  --cp-accent-hover: #fb7b91;
+  --cp-accent-soft: rgba(253, 142, 161, 0.14);
+  --cp-accent-fg: #1a1a1a;
+  --cp-success: #4ade80;
+  --cp-danger: #f87171;
+  --cp-warning: #fbbf24;
+  --cp-link: #4da6ff;
+  --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.32);
+  --cp-overlay: rgba(41, 41, 41, 0.88);
+  --cp-panel: rgba(41, 41, 41, 0.72);
+  --cp-panel-strong: rgba(41, 41, 41, 0.96);
+  --cp-sheen: rgba(255, 255, 255, 0.04);
+  --cp-highlight: rgba(253, 142, 161, 0.12);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--cp-bg);
+  color: var(--cp-text);
+  font: 16px/1.55 "Segoe UI", Aptos, Calibri, -apple-system, BlinkMacSystemFont, sans-serif;
+}
+header { background: var(--cp-surface); border-bottom: 1px solid var(--cp-border); }
+main, .bar { max-width: 880px; margin: auto; padding: 0 20px; }
+.brand, nav, .row, .links, label { display: flex; align-items: center; gap: 12px; }
+.brand { padding: 20px 0 8px; font-size: 20px; font-weight: 700; }
+svg, .step, strong { color: var(--cp-accent); }
+nav { gap: 20px; }
+button {
+  cursor: pointer; font: inherit; font-weight: 600; padding: 10px 18px;
+  color: var(--cp-accent-fg); background: var(--cp-accent);
+  border: 0; border-radius: .625rem;
+}
+button:hover { background: var(--cp-accent-hover); }
+nav button, .reset {
+  color: var(--cp-text-muted); background: none; padding: 12px 0;
+  border-bottom: 3px solid var(--cp-surface); border-radius: 0;
+}
+nav button:hover, nav [aria-current], .reset:hover {
+  background: none; color: var(--cp-accent); border-color: currentColor;
+}
+.reset { border: none; font-size: 14px; }
+h1, h2, h3 { line-height: 1.2; margin: 0 0 12px; }
+h1 { font-size: clamp(32px, 5vw, 44px); letter-spacing: -.04em; margin-top: 36px; }
+h2 { font-size: 22px; }
+h3 { font-size: 18px; }
+p, footer { margin: 0 0 16px; color: var(--cp-text-muted); }
+section > p { font-size: 18px; max-width: 66ch; margin-bottom: 28px; }
+article {
+  background: var(--cp-surface); border: 1px solid var(--cp-border);
+  padding: 24px; border-radius: 16px; margin-bottom: 16px;
+}
+#home h1, #home > h2 { font-size: 19px; letter-spacing: -.02em; margin: 24px 0 14px; }
+#advanced h1 small { display: inline-block; font-size: 16px; font-weight: 500; letter-spacing: normal; color: var(--cp-text-muted); }
+.resources { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 12px; }
+.resources a {
+  display: grid; grid-template-columns: 1fr auto; gap: 4px 12px;
+  padding: 16px; border-radius: .625rem; background: var(--cp-surface);
+  border: 1px solid var(--cp-border); text-decoration: none; font-weight: 600;
+}
+.resources a::after { content: "↗"; grid-area: 1 / 2; }
+.resources a:hover, .resources a:focus-visible { border-color: var(--cp-accent); }
+.resources small { grid-column: 1 / -1; font-size: 15px; font-weight: 400; color: var(--cp-text-soft); }
+.bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; }
+.preferences { display: flex; align-items: center; gap: 8px; }
+.lights, .winter { display: none; }
+.christmas {
+  --cp-snow: oklch(from var(--cp-text) 1 0 h);
+  --cp-holly: oklch(from var(--cp-success) .42 .1 h);
+  --cp-scarlet: oklch(from var(--cp-danger) .53 .2 h);
+  --cp-wine: oklch(from var(--cp-danger) .28 .1 h);
+  --cp-gold: oklch(from var(--cp-warning) .79 .11 77);
+  --cp-cream: color-mix(in srgb, var(--cp-snow) 95%, var(--cp-warning));
+}
+.christmas .lights { display: block; width: 100%; height: 28px; }
+.christmas body {
+  --cp-text: var(--cp-cream);
+  --cp-text-muted: var(--cp-cream);
+  --cp-accent: var(--cp-gold);
+  --cp-border: color-mix(in srgb, var(--cp-snow) 32%, transparent);
+  background: radial-gradient(ellipse at top, var(--cp-wine), oklch(from var(--cp-wine) .17 .045 h)) fixed;
+  isolation: isolate;
+}
+.christmas :is(header, .principles li, article, .resources a) {
+  color-scheme: dark;
+  --cp-surface: oklch(from var(--cp-holly) .36 .075 h);
+  --cp-surface-soft: var(--cp-holly);
+  --cp-text: var(--cp-cream);
+  --cp-text-soft: color-mix(in srgb, var(--cp-cream) 84%, var(--cp-holly));
+  --cp-text-muted: var(--cp-text-soft);
+  --cp-accent: var(--cp-gold);
+  --cp-accent-soft: color-mix(in srgb, var(--cp-gold) 10%, transparent);
+  --cp-highlight: color-mix(in srgb, var(--cp-gold) 18%, transparent);
+  --cp-accent-fg: var(--cp-wine);
+  --cp-border: color-mix(in srgb, var(--cp-cream) 24%, var(--cp-surface));
+  color: var(--cp-text);
+}
+.christmas .resources a { color: var(--cp-gold); }
+.christmas :is(.note, .reset, [role=alert]) { color: var(--cp-snow); }
+.christmas .winter {
+  display: block; position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden;
+}
+.winter::before, .winter::after {
+  content: ""; position: absolute; inset: -240px -60px 0;
+  background:
+    radial-gradient(circle at 14% 20%, var(--cp-snow) 2px, transparent 3px),
+    radial-gradient(circle at 70% 55%, var(--cp-snow) 1px, transparent 2px),
+    radial-gradient(circle at 42% 89%, var(--cp-snow) 1.5px, transparent 2px);
+  background-size: 180px 240px;
+  opacity: .28;
+}
+.winter::after { background-size: 117px 120px; opacity: .14; }
+@media (prefers-reduced-motion: no-preference) {
+  .christmas .winter::before { animation: snowfall 9s linear infinite; }
+  .christmas .winter::after { animation: snowfall 16s linear infinite; }
+  @keyframes snowfall {
+    50% { transform: translate(24px, 120px); }
+    to { transform: translateY(240px); }
+  }
+}
+.winter svg { display: block; width: 100%; height: 100%; }
+.winter .mascot { display: none; }
+@media (min-width: 1100px) {
+  .winter .mascot { display: block; }
+}
+.christmas .principles li, .christmas article {
+  border-color: color-mix(in srgb, var(--cp-gold) 55%, var(--cp-surface));
+  background-image: repeating-linear-gradient(120deg, var(--cp-scarlet) 0 10px, var(--cp-cream) 10px 16px,
+    var(--cp-holly) 16px 26px, var(--cp-cream) 26px 32px);
+  background-size: 100% 5px;
+  background-repeat: no-repeat;
+}
+.christmas h1::before { content: "❄" / ""; color: var(--cp-accent); margin-right: 8px; }
+.christmas input, .christmas progress { accent-color: var(--cp-gold); }
+.preferences [role="group"] { display: flex; padding: 3px; background: var(--cp-surface-soft); border-radius: .625rem; }
+.preferences button { font-size: 14px; padding: 6px 9px; border-radius: 8px; }
+.preferences button[aria-pressed="true"] { background: var(--cp-accent); }
+.preferences button[aria-pressed="false"] { background: none; color: var(--cp-text); }
+.preferences button[aria-pressed="false"]:hover { background: var(--cp-highlight); }
+html[lang="nl"] main { overflow-wrap: anywhere; hyphens: auto; }
+@media (max-width: 759px) {
+  nav { order: 1; width: 100%; }
+  .brand { flex: 1; min-width: 0; overflow-wrap: anywhere; gap: 6px; font-size: 16px; padding: 12px 0; }
+  .brand svg { flex: none; }
+}
+@media (max-width: 389px) {
+  .brand svg { display: none; }
+  .brand { font-size: 14px; }
+  .preferences button { padding-inline: 6px; }
+}
+@media (min-width: 760px) {
+  .brand, nav button { padding: 18px 0; }
+}
+details { border-top: 1px solid var(--cp-border); }
+summary { cursor: pointer; padding: 12px 0; font-weight: 600; }
+summary::marker { color: var(--cp-accent); }
+.step { text-transform: uppercase; font-weight: 700; letter-spacing: .1em; font-size: 13px; margin-bottom: 8px; }
+.principles {
+  list-style: none; padding: 0; margin: 0; display: grid;
+  grid-template-columns: repeat(3, 1fr); gap: 14px;
+}
+.principles li {
+  background: var(--cp-surface); border: 1px solid var(--cp-border);
+  border-radius: 16px; padding: 20px 16px 24px; text-align: center;
+}
+.principles h2 { font-size: 18px; margin-bottom: 8px; letter-spacing: -.02em; }
+.principles p { margin: 0 auto; max-width: 29ch; font-size: 15px; line-height: 1.45; color: var(--cp-text-soft); }
+.principles svg {
+  display: block; width: 144px; margin: 0 auto 14px;
+  fill: var(--cp-surface); stroke: var(--cp-text); stroke-width: 2.5;
+  stroke-linejoin: round; stroke-linecap: round;
+  background: radial-gradient(circle closest-side, var(--cp-accent-soft) 99%, var(--cp-surface) 100%);
+}
+.ink { stroke: currentColor; fill: none; }
+.badge { stroke: currentColor; fill: currentColor; }
+.cutout { stroke: var(--cp-accent-fg); fill: none; }
+@media (max-width: 759px) {
+  .principles { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 540px) {
+  .principles { grid-template-columns: 1fr; gap: 10px; }
+  .principles li {
+    display: grid; grid-template-columns: 25% 1fr; column-gap: 12px;
+    text-align: left; padding: 14px 12px;
+  }
+  .principles svg { grid-row: span 2; align-self: center; width: 100%; margin: 0; }
+  .principles h2 { font-size: 17px; margin-bottom: 4px; }
+  .principles p { max-width: none; margin: 0; }
+}
+.note { background: var(--cp-accent-soft); padding: 16px; border-radius: .625rem; margin-bottom: 16px; }
+.row { justify-content: space-between; }
+progress { width: 100%; height: 16px; accent-color: var(--cp-accent); }
+.links { flex-wrap: wrap; margin-bottom: 16px; }
+.review { margin: 20px 0; break-inside: avoid; line-height: 1.35; }
+.review h3 { margin: 0; font-size: 16px; }
+.review ul { list-style: none; padding: 0; margin: 0 0 0 10px; }
+.review li { position: relative; padding: 16px 0 0 28px; }
+.review li::before, .review li::after {
+  content: ""; position: absolute; top: 0; left: 0; border-left: 2px solid var(--cp-border-strong);
+}
+.review li::before {
+  height: 26px; width: 20px; border-bottom: 2px solid var(--cp-border-strong); border-radius: 0 0 0 8px;
+}
+.review li:not(:last-child)::after { bottom: 0; }
+.review strong { display: inline-block; min-width: 3em; }
+.review b { font-weight: 600; }
+.review small { display: block; margin-top: 4px; font-size: 14px; color: var(--cp-text-soft); }
+a { color: var(--cp-accent); text-underline-offset: 3px; }
+label { align-items: start; cursor: pointer; border-top: 1px solid var(--cp-border); padding: 14px 0; }
+label:last-child { padding-bottom: 0; }
+input { margin: 2px 0 0; width: 21px; height: 21px; flex: none; accent-color: var(--cp-accent); cursor: pointer; }
+input:checked + span { text-decoration: line-through; color: var(--cp-text-muted); }
+footer { margin: 32px 0; padding-top: 16px; border-top: 1px solid var(--cp-border); font-size: 14px; }
+[role=alert] { margin-top: 16px; color: var(--cp-danger); }
+@media (max-width: 600px) {
+  article { padding: 16px; }
+  main, .bar { padding: 0 16px; }
+}
+@media print {
+  header, button, footer { display: none; }
+  article { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+<div class="winter" aria-hidden="true">
+  <svg>
+    <defs>
+      <g id="santa-hat" stroke="var(--cp-snow)" stroke-width="2" stroke-linejoin="round">
+        <path d="M-26 10Q-22-34 8-26Q27-22 32-6L13-13 23 10Z" fill="var(--cp-scarlet)"/>
+        <g fill="var(--cp-snow)">
+          <rect x="-30" y="5" width="56" height="13" rx="6"/>
+          <circle cx="32" cy="-6" r="7"/>
+        </g>
+      </g>
+      <g id="reindeer">
+        <g fill="none" stroke="var(--cp-gold)" stroke-width="5" stroke-linecap="round">
+          <path d="M-13-12Q-32-27-29-48M-27-29Q-42-32-42-42M-29-38L-19-46"/>
+          <path d="M13-12Q32-27 29-48M27-29Q42-32 42-42M29-38L19-46"/>
+        </g>
+        <g fill="var(--cp-gold)">
+          <path d="M-16-9Q-26-23-44-17Q-39 1-18-2M16-9Q26-23 44-17Q39 1 18-2"/>
+          <rect x="-23" y="-20" width="46" height="54" rx="22"/>
+        </g>
+        <ellipse cy="21" rx="19" ry="14" fill="var(--cp-cream)"/>
+        <g fill="var(--cp-wine)">
+          <circle cx="-10" cy="2" r="3"/><circle cx="10" cy="2" r="3"/>
+        </g>
+        <ellipse cy="15" rx="9" ry="7" fill="var(--cp-scarlet)"/>
+        <circle cx="-3" cy="13" r="2" fill="var(--cp-snow)"/>
+        <path d="M-5 25Q0 30 5 25" stroke="var(--cp-wine)" stroke-width="2" fill="none"/>
+      </g>
+      <pattern id="winter-print" y="70" width="300" height="340" patternUnits="userSpaceOnUse">
+        <use href="#reindeer" transform="translate(74 110) rotate(-12)"/>
+        <use href="#santa-hat" transform="translate(223 277) rotate(18)"/>
+        <path d="M224 90v24m-12-12h24M62 261v18m-9-9h18" stroke="var(--cp-gold)" stroke-width="3" stroke-linecap="round"/>
+      </pattern>
+    </defs>
+    <rect width="100%" height="100%" fill="url(#winter-print)" opacity=".13"/>
+    <g class="mascot">
+      <use href="#reindeer" transform="translate(74 180) rotate(-12)"/>
+      <use href="#santa-hat" x="100%" transform="translate(-74 180)"/>
+    </g>
+  </svg>
+</div>
+<header>
+  <div class="bar">
+    <div class="brand">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 2 3 6v6c0 5 5 8 9 10 4-2 9-5 9-10V6Z M8 12l3 3 5-6"/>
+      </svg>
+      <span data-nl="Persoonlijke beveiligingscheck">Personal Security Checkup</span>
+    </div>
+    <nav aria-label="Main navigation">
+      <button data-page="home" aria-current="page" data-nl="Start">Home</button>
+      <button data-page="essential" data-nl="Basis">Essential</button>
+      <button data-page="advanced" data-nl="Uitgebreid">Advanced</button>
+    </nav>
+    <div class="preferences">
+      <div id="christmas" role="group" aria-label="Christmas theme">
+        <button value="false" aria-pressed="false" data-nl="Uit">Off</button>
+        <button value="true" aria-pressed="true" aria-label="Christmas theme" title="Christmas theme">🎄</button>
+      </div>
+      <div class="languages" role="group" aria-label="Language">
+        <button lang="en" aria-label="English" aria-pressed="true">EN</button>
+        <button lang="nl" aria-label="Nederlands" aria-pressed="false">NL</button>
+      </div>
+    </div>
+  </div>
+  <svg class="lights" aria-hidden="true">
+    <defs>
+      <pattern id="garland" width="180" height="28" patternUnits="userSpaceOnUse">
+        <path d="M0 1Q90 24 180 1M18 5v5m36 1v5m36-3v5m36-7v5m36-11v5"
+              stroke="var(--cp-text-soft)" stroke-width="1.5" fill="none"/>
+        <ellipse cx="18" cy="13" rx="4" ry="5" fill="var(--cp-accent)"/>
+        <ellipse cx="54" cy="19" rx="4" ry="5" fill="var(--cp-warning)"/>
+        <ellipse cx="90" cy="21" rx="4" ry="5" fill="var(--cp-success)"/>
+        <ellipse cx="126" cy="19" rx="4" ry="5" fill="var(--cp-accent)"/>
+        <ellipse cx="162" cy="13" rx="4" ry="5" fill="var(--cp-warning)"/>
+      </pattern>
+    </defs>
+    <rect width="100%" height="100%" fill="url(#garland)"/>
+  </svg>
+</header>
+<main>
+  <div role="alert" hidden></div>
+  <section id="home">
+    <h1 data-nl="Basis van online veiligheid">The basics of online security</h1>
+    <ol class="principles">
+      <li>
+        <svg viewBox="0 0 144 92" aria-hidden="true">
+          <rect x="25" y="16" width="78" height="26" rx="7"/>
+          <rect x="41" y="50" width="78" height="26" rx="7"/>
+          <path d="M38 29h42m-26 34h42" stroke-dasharray="1 9" stroke-width="5"/>
+          <path class="ink" d="M111 22v14m-7-7h14M26 57l12 12m0-12L26 69"/>
+        </svg>
+        <h2 data-nl="Elk account een eigen wachtwoord">Never reuse passwords</h2>
+        <p data-nl="Lekt één wachtwoord uit? Dan blijven je andere accounts veilig.">One leaked password shouldn't unlock a second account.</p>
+      </li>
+      <li>
+        <svg viewBox="0 0 144 92" aria-hidden="true">
+          <rect x="21" y="27" width="102" height="32" rx="8"/>
+          <path d="M33 43h77" stroke-dasharray="1 10" stroke-width="5"/>
+          <path class="ink" d="M26 68h17m8 0h17m8 0h17m8 0h17" stroke-width="5"/>
+          <path class="ink" d="M111 11v9m-4.5-4.5h9M128 20l-4 4"/>
+        </svg>
+        <h2 data-nl="Kies lang en willekeurig">Go long and random</h2>
+        <p data-nl="Laat een wachtwoord maken. Alleen het jaartal veranderen is te voorspelbaar.">Use a generated password. Just changing the year is easy to guess.</p>
+      </li>
+      <li>
+        <svg viewBox="0 0 144 92" aria-hidden="true">
+          <rect x="34" y="14" width="76" height="64" rx="9"/>
+          <rect x="41" y="21" width="62" height="50" rx="5"/>
+          <path d="M97 33h8m-8 26h8M44 40v12"/>
+          <circle class="ink" cx="71" cy="46" r="15"/>
+          <path class="ink" d="M71 31v7m0 16v7M56 46h7m16 0h7"/>
+          <circle class="badge" cx="71" cy="46" r="4"/>
+        </svg>
+        <h2 data-nl="Gebruik een wachtwoordmanager">Use a password manager</h2>
+        <p data-nl="Laat je browser of een app je wachtwoorden bewaren en invullen.">Let your browser or an app save and fill in passwords for you.</p>
+      </li>
+      <li>
+        <svg viewBox="0 0 144 92" aria-hidden="true">
+          <rect x="25" y="22" width="82" height="52" rx="7"/>
+          <path d="M27 25l39 29 39-29M28 71l25-26m27 0 25 26"/>
+          <path class="ink" d="M94 36V23a10 10 0 0 1 20 0v13" stroke-width="4"/>
+          <rect class="badge" x="87" y="31" width="34" height="27" rx="6"/>
+          <path class="cutout" d="M104 41v7" stroke-width="4"/>
+        </svg>
+        <h2 data-nl="Beveilig eerst je e-mail">Secure your email first</h2>
+        <p data-nl="Via je mailbox kun je de wachtwoorden van je andere accounts herstellen.">Your inbox holds the reset links for your other accounts.</p>
+      </li>
+      <li>
+        <svg viewBox="0 0 144 92" aria-hidden="true">
+          <rect x="18" y="32" width="46" height="28" rx="6"/>
+          <path d="M30 46h22" stroke-dasharray="1 10" stroke-width="5"/>
+          <path class="ink" d="M71 46h12m-6-6v12"/>
+          <rect x="90" y="13" width="36" height="66" rx="7"/>
+          <path d="M104 20h8m-7 52h6"/>
+          <circle class="badge" cx="108" cy="46" r="12"/>
+          <path class="cutout" d="M102 46l4 4 8-9"/>
+        </svg>
+        <h2 data-nl="Zet 2FA aan">Turn on 2FA</h2>
+        <p data-nl="Bevestig het aanmelden op je telefoon. Zo volstaat een wachtwoord alleen niet.">Confirm sign-ins on your phone so a password alone isn't enough.</p>
+      </li>
+      <li>
+        <svg viewBox="0 0 144 92" aria-hidden="true">
+          <circle cx="55" cy="30" r="14"/>
+          <path d="M26 73v-6c0-25 58-25 58 0v6Z"/>
+          <path class="badge" d="M93 49a16 16 0 1 1 14 0v8l-5 5 5 5-8 10-6-6Z"/>
+          <circle class="cutout" cx="100" cy="34" r="5"/>
+        </svg>
+        <h2 data-nl="Kies voor passkeys">Choose passkeys</h2>
+        <p data-nl="Meld je aan met je gezicht, vingerafdruk of pincode. Je passkey werkt niet op nepsites.">Sign in with your face, fingerprint or PIN. Fake sites can't use your passkey.</p>
+      </li>
+    </ol>
+    <h2 data-nl="Beveiliging in gewone taal">Security terms explained</h2>
+    <details>
+      <summary data-nl="Wat is een wachtwoordmanager?">What is a password manager?</summary>
+      <p data-nl="Het is een digitale kluis voor je aanmeldgegevens. Maak je een account aan? Dan stelt de wachtwoordmanager een sterk wachtwoord voor en slaat het op. De volgende keer kan hij het op de juiste website invullen. Google Wachtwoordmanager zit in Chrome. Bitwarden is een aparte app.">It's a locked address book for your logins. When you create an account, it can suggest a strong password and save it. Next time, it offers to fill it in on the matching website. Google Password Manager is built into Chrome. Bitwarden is a separate app.</p>
+    </details>
+    <details>
+      <summary data-nl="Wat is tweestapsverificatie (2FA)?">What is two-factor authentication (2FA)?</summary>
+      <p data-nl="Je bewijst op twee verschillende manieren wie je bent. Eerst voer je bijvoorbeeld je wachtwoord in, iets wat je weet. Daarna vul je een tijdelijke code in van je telefoon, iets wat je hebt. Dit heet ook tweefactorauthenticatie.">It's a way to prove it's you using two different things. For example, you type a password you know, then enter a temporary code from a phone you have. Some sites call this two-step verification.</p>
+    </details>
+    <details>
+      <summary data-nl="Wat is een passkey?">What is a passkey?</summary>
+      <p data-nl="Een passkey is een digitale sleutel voor één account. Je bewaart die op je toestel of in een wachtwoordmanager. In plaats van een wachtwoord in te typen, ontgrendel je de sleutel met je gezicht, vingerafdruk of pincode. De website krijgt je pincode of vingerafdruk nooit te zien.">It's a digital key for one account, saved on your device or in a password manager. Instead of typing a password, you unlock the key with your face, fingerprint or device PIN. The website never receives your PIN or fingerprint.</p>
+    </details>
+    <details>
+      <summary data-nl="Wat is een authenticatie-app?">What is an authenticator app?</summary>
+      <p data-nl="Met deze app op je telefoon bevestig je dat jij je aanmeldt. Microsoft Authenticator kan bijvoorbeeld een korte code tonen die elke 30 seconden verandert. Vraagt de website om een code? Vul dan de huidige code voor dat account in.">It's a phone app that helps you confirm a sign-in. For example, Microsoft Authenticator can show a short code that changes every 30 seconds. When the website asks, enter the current code for that account.</p>
+    </details>
+    <details>
+      <summary data-nl="Wat is een herstelcode?">What is a recovery code?</summary>
+      <p data-nl="Met een herstelcode kun je nog in je account als de gebruikelijke tweede stap niet meer lukt. Bewaar de codes die je van de website krijgt bijvoorbeeld op papier op een veilige plek. Elke code werkt meestal maar één keer.">It's a spare way into an account if you lose access to your usual second step. Save the codes when a site offers them, for example on paper in a safe place. Each code typically works once.</p>
+    </details>
+    <h2 data-nl="Handige hulpmiddelen">Useful resources</h2>
+    <div class="resources">
+      <a href="https://haveibeenpwned.com/" target="_blank" rel="noopener noreferrer">
+        <span>Have I Been Pwned</span>
+        <small data-nl="Controleer of je e-mailadres voorkomt in bekende datalekken.">Check whether your email address appears in known data breaches.</small>
+      </a>
+      <a href="https://passwords.google.com/" target="_blank" rel="noopener noreferrer">
+        <span data-nl="Google Wachtwoordmanager">Google Password Manager</span>
+        <small data-nl="Controleer je opgeslagen wachtwoorden op lekken, hergebruik en zwakke plekken.">Find leaked, reused or weak passwords saved with Google.</small>
+      </a>
+      <a href="https://myaccount.google.com/security-checkup" target="_blank" rel="noopener noreferrer">
+        <span data-nl="Google-beveiligingscheck">Google Security Checkup</span>
+        <small data-nl="Bekijk welke toestellen en apps toegang hebben tot je Google-account.">Review devices and apps with access to your Google account.</small>
+      </a>
+      <a href="https://account.microsoft.com/security" target="_blank" rel="noopener noreferrer">
+        <span data-nl="Microsoft-accountbeveiliging">Microsoft Account Security</span>
+        <small data-nl="Bekijk recente aanmeldingen en stel tweestapsverificatie in.">Review recent sign-ins and set up two-step verification.</small>
+      </a>
+      <a href="https://bitwarden.com/help/reports/" target="_blank" rel="noopener noreferrer">
+        <span data-nl="Bitwarden-rapporten">Bitwarden Vault Health Reports</span>
+        <small data-nl="Lees hoe je met Bitwarden zwakke of hergebruikte wachtwoorden opspoort.">Learn how to spot weak or reused passwords in Bitwarden.</small>
+      </a>
+      <a href="https://justdeleteme.xyz/" target="_blank" rel="noopener noreferrer">
+        <span>JustDeleteMe</span>
+        <small data-nl="Vind de pagina waar je een oud account kunt verwijderen.">Find the account deletion page for a service you no longer use.</small>
+      </a>
+    </div>
+  </section>
+  <section id="essential" hidden></section>
+  <section id="advanced" hidden></section>
+  <footer data-nl="Deze browser bewaart alleen je vinkjes, taalkeuze en thema. Als je je browsergegevens wist of dit bestand verplaatst, kun je die kwijtraken. We vragen geen wachtwoorden of persoonlijke gegevens. Externe links openen in een nieuw tabblad.">This browser saves only your checkmarks, language and theme. Clearing browser data or moving this file may reset them. No passwords or personal details are requested. External links open in a new tab.</footer>
+</main>
+<script>
+const audits = {
+  essential: {
+    title: "Essential checkup",
+    nlTitle: "Basiscontrole",
+    nlIntro: "Beveilig eerst je e-mail. Neem daarna je wachtwoorden één voor één door.",
+    nlFinish: "De basis is in orde. Laat je wachtwoordmanager voortaan nieuwe wachtwoorden maken.",
+    intro: "Secure your email first. Then review your passwords one account at a time.",
+    finish: "That's the essential work done. Let your password manager generate new passwords from now on.",
+    groups: [
+      {
+        title: "Secure your main email",
+        nlTitle: "Beveilig je belangrijkste e-mailaccount",
+        nlWhy: "Via je mailbox kun je toegang krijgen tot veel van je andere accounts.",
+        why: "Your inbox can unlock many of your other accounts.",
+        links: {
+          "Telenet email help": "https://www2.telenet.be/residential/nl/klantenservice/internet/e-mail.html",
+          "Google security": "https://myaccount.google.com/security",
+          "Microsoft security": "https://account.microsoft.com/security"
+        },
+        tasks: {
+          recovery: "Check your recovery phone number and email address.",
+          access: "Make sure you can get back in if you lose your phone.",
+          password: "Give your email a strong password you use nowhere else."
+        }
+      },
+      {
+        title: "Set up your password manager",
+        nlTitle: "Stel je wachtwoordmanager in",
+        why: "Use it to create, save and fill in passwords for you.",
+        nlWhy: "Laat je wachtwoordmanager wachtwoorden maken, bewaren en invullen.",
+        links: {
+          "Google Password Manager": "https://passwords.google.com/",
+          "Apple Passwords help": "https://support.apple.com/passwords"
+        },
+        tasks: {
+          manager: "Choose a password manager. The one built into your browser or phone is a good starting point.",
+          protect: "Protect its account with a unique password and two-step verification.",
+          autofill: "Turn on password saving and automatic filling on your personal devices."
+        }
+      },
+      {
+        title: "Review accounts and update passwords",
+        nlTitle: "Controleer je accounts en pas wachtwoorden aan",
+        why: "Follow the tree for each account, including those not yet in your password manager.",
+        nlWhy: "Volg de beslisboom voor elk account, ook als het nog niet in je wachtwoordmanager staat.",
+        review: true
+      },
+      {
+        title: "Check that your other important accounts are protected",
+        nlTitle: "Controleer of je andere belangrijke accounts goed beveiligd zijn",
+        why: "Check only the services you use. If the protection is already on, there's nothing to change.",
+        nlWhy: "Controleer alleen de diensten die je gebruikt. Staat de beveiliging al aan? Dan hoef je niets te wijzigen.",
+        tasks: {
+          financial: "Banking and investments: check that the provider's recommended sign-in protection is active.",
+          digitalId: "Government and digital ID services: check that signing in requires proof of identity, such as confirmation in itsme.",
+          online: "Cloud storage, social media and Apple, Google or Microsoft accounts: check for 2FA or a passkey. Set one up if missing."
+        }
+      }
+    ]
+  },
+  advanced: {
+    title: "Advanced checkup",
+    nlTitle: "Uitgebreide controle",
+    nlIntro: "Beveilig eerst je belangrijkste accounts. Pak daarna gelekte en hergebruikte wachtwoorden aan.",
+    nlFinish: "De eerste controle is klaar. Reageer op nieuwe meldingen van datalekken en controleer je wachtwoorden over zes maanden opnieuw.",
+    intro: "Secure your core accounts first, then address known exposure and password reuse.",
+    finish: "Initial checkup complete. Respond to new breach alerts and revisit password security in six months.",
+    groups: [
+      {
+        title: "Secure your core accounts",
+        nlTitle: "Beveilig je belangrijkste accounts",
+        nlWhy: "Deze accounts kunnen toegang geven tot de rest van je digitale leven.",
+        why: "These accounts can provide access to the rest of your digital life.",
+        links: {
+          "Google Security Checkup": "https://myaccount.google.com/security-checkup",
+          "Google passkeys": "https://myaccount.google.com/signinoptions/passkeys",
+          "Microsoft security": "https://account.microsoft.com/security",
+          "Bitwarden EU": "https://vault.bitwarden.eu/",
+          "Bitwarden US": "https://vault.bitwarden.com/"
+        },
+        tasks: {
+          primary: "Check your primary email account for a unique password, a passkey or 2FA, and recovery options.",
+          secondary: "Repeat these checks for any other email accounts you use.",
+          devices: "Review signed-in devices and recent activity on each account.",
+          master: "Check that your password manager (such as Bitwarden) has a strong, unique master passphrase.",
+          factor: "Enable 2FA for your password manager using a method you can access outside the vault.",
+          microsoft: "Protect the account you use on your devices (such as Apple, Google or Microsoft) with a passkey or 2FA.",
+          codes: "Store recovery codes securely outside the accounts they unlock."
+        }
+      },
+      {
+        title: "Check for previous breaches",
+        nlTitle: "Controleer eerdere datalekken",
+        nlWhy: "Een melding toont welke gegevens zijn gelekt. Dat betekent niet altijd dat je huidige wachtwoord is uitgelekt.",
+        why: "A breach listing tells you what was exposed. It doesn't necessarily mean your current password leaked.",
+        links: {
+          "Have I Been Pwned": "https://haveibeenpwned.com/",
+          "Bitwarden reports": "https://bitwarden.com/help/reports/"
+        },
+        tasks: {
+          breach1: "Check your primary email address on Have I Been Pwned.",
+          breach2: "Check any other email addresses you use.",
+          alerts: "Subscribe to breach notifications for your email addresses.",
+          exposed: "Check your password manager for exposed passwords if it offers this feature.",
+          replace: "Replace any compromised passwords and all reused copies immediately."
+        }
+      },
+      {
+        title: "Eliminate password reuse",
+        nlTitle: "Gebruik elk wachtwoord maar één keer",
+        nlWhy: "Geef elk account een eigen wachtwoord om de gevolgen van een lek te beperken.",
+        why: "Give every account its own password so one leak stays contained.",
+        links: {"Bitwarden reports guide": "https://bitwarden.com/help/reports/"},
+        tasks: {
+          reuse: "Check for reused passwords with your password manager or review them manually.",
+          weak: "Identify weak or predictable passwords.",
+          generate: "Replace unsafe passwords with unique generated ones, starting with critical accounts.",
+          manager: "Set up your password manager on your personal devices."
+        }
+      },
+      {
+        title: "Strengthen authentication",
+        nlTitle: "Maak aanmelden veiliger",
+        nlWhy: "Een gestolen wachtwoord alleen mag niet volstaan om je aan te melden.",
+        why: "A stolen password alone shouldn't be enough to sign in.",
+        tasks: {
+          finance: "Review sign-in protection for banking and investments.",
+          identity: "Review sign-in protection for government and digital identity services you use.",
+          cloud: "Enable passkeys or 2FA for cloud storage and other important services.",
+          authenticator: "Use your authenticator app where supported if passkeys are unavailable.",
+          verify: "Test recovery options before removing older sign-in methods."
+        }
+      },
+      {
+        title: "Reduce your digital footprint",
+        nlTitle: "Verklein je digitale voetafdruk",
+        nlWhy: "Verwijder je gegevens bij diensten die je niet meer gebruikt. Zo kan er bij een volgend datalek minder uitlekken.",
+        why: "Removing data from unused services reduces what future breaches can expose.",
+        links: {
+          "Google connected services": "https://myaccount.google.com/connections",
+          "JustDeleteMe": "https://justdeleteme.xyz/"
+        },
+        tasks: {
+          inventory: "Look through your password manager for services you no longer use.",
+          connections: "Review apps connected to your accounts.",
+          delete: "Save any records you need, then request deletion of unnecessary accounts and data.",
+          permissions: "Remove obsolete permissions once you no longer need them to sign in.",
+          ongoing: "Review forgotten accounts as emails arrive rather than hunting for every old account."
+        }
+      }
+    ]
+  }
+};
+
+const dutchTasks = {
+  essential: {
+    recovery: "Controleer het telefoonnummer en e-mailadres voor accountherstel.",
+    access: "Ga na hoe je weer toegang krijgt als je je telefoon verliest.",
+    password: "Kies voor je e-mail een sterk wachtwoord dat je nergens anders gebruikt.",
+    manager: "Kies een wachtwoordmanager. Die van je browser of telefoon is een goed begin.",
+    protect: "Beveilig het bijbehorende account met een uniek wachtwoord en tweestapsverificatie.",
+    autofill: "Zet op je eigen toestellen het opslaan en automatisch invullen van wachtwoorden aan.",
+    financial: "Bankieren en beleggen: controleer of de aanbevolen beveiliging voor het aanmelden aanstaat.",
+    digitalId: "Overheid en digitale identiteit: controleer of je bij het aanmelden je identiteit moet bevestigen, bijvoorbeeld via itsme.",
+    online: "Cloudopslag, sociale media en accounts bij Apple, Google of Microsoft: controleer of 2FA of een passkey is ingesteld. Stel dit zo nodig in."
+  },
+  advanced: {
+    primary: "Controleer je belangrijkste e-mailaccount: uniek wachtwoord, passkey of 2FA en herstelopties.",
+    secondary: "Herhaal deze controles voor je eventuele andere e-mailaccounts.",
+    devices: "Bekijk voor elk account de aangemelde toestellen en recente activiteit.",
+    master: "Controleer of het hoofdwachtwoord van je wachtwoordmanager (zoals Bitwarden) sterk en uniek is.",
+    factor: "Zet tweestapsverificatie aan voor je wachtwoordmanager. Kies een tweede stap die ook zonder toegang tot je kluis werkt.",
+    microsoft: "Beveilig het account dat je op je toestellen gebruikt (zoals Apple, Google of Microsoft) met een passkey of 2FA.",
+    codes: "Bewaar herstelcodes op een veilige plek buiten de accounts waarvoor ze dienen.",
+    breach1: "Controleer je belangrijkste e-mailadres op Have I Been Pwned.",
+    breach2: "Controleer ook je eventuele andere e-mailadressen.",
+    alerts: "Meld je e-mailadressen aan voor meldingen over datalekken.",
+    exposed: "Controleer in je wachtwoordmanager of er wachtwoorden zijn gelekt als die functie beschikbaar is.",
+    replace: "Vervang gelekte wachtwoorden meteen, ook op alle andere plekken waar je ze hebt gebruikt.",
+    reuse: "Controleer met je wachtwoordmanager of handmatig welke wachtwoorden je meermaals gebruikt.",
+    weak: "Ga na welke wachtwoorden zwak of voorspelbaar zijn.",
+    generate: "Laat voor elk onveilig wachtwoord een uniek wachtwoord maken. Begin bij je belangrijkste accounts.",
+    manager: "Stel je wachtwoordmanager in op al je persoonlijke toestellen.",
+    finance: "Controleer hoe je je aanmeldt bij je bank en beleggingsdiensten.",
+    identity: "Controleer hoe je je aanmeldt bij overheidsdiensten en diensten voor digitale identificatie.",
+    cloud: "Zet passkeys of 2FA aan voor cloudopslag en andere belangrijke diensten.",
+    authenticator: "Gebruik waar mogelijk je authenticatie-app als passkeys niet beschikbaar zijn.",
+    verify: "Test je herstelopties voordat je oude aanmeldmethoden verwijdert.",
+    inventory: "Zoek in je wachtwoordmanager naar diensten die je niet meer gebruikt.",
+    connections: "Bekijk de apps die aan je accounts gekoppeld zijn.",
+    delete: "Bewaar wat je nog nodig hebt. Vraag daarna om overbodige accounts en gegevens te verwijderen.",
+    permissions: "Trek oude toegangsrechten in zodra je ze niet meer nodig hebt om je aan te melden.",
+    ongoing: "Krijg je een e-mail van een vergeten dienst? Bekijk dat account dan meteen in plaats van alle oude accounts op te sporen."
+  }
+};
+
+const dutchLinks = {
+  "Telenet email help": "Hulp bij Telenet-mail",
+  "Google security": "Google-beveiliging",
+  "Microsoft security": "Microsoft-beveiliging",
+  "Google Password Manager": "Google Wachtwoordmanager",
+  "Apple Passwords help": "Hulp bij Apple Wachtwoorden",
+  "Google Security Checkup": "Google-beveiligingscheck",
+  "Google passkeys": "Google-passkeys",
+  "Bitwarden US": "Bitwarden VS",
+  "Bitwarden reports": "Bitwarden-rapporten",
+  "Bitwarden reports guide": "Uitleg over Bitwarden-rapporten",
+  "Google connected services": "Aan Google gekoppelde diensten"
+};
+
+const languageKey = "personal-security-checkup-language";
+const christmasKey = "personal-security-checkup-christmas";
+const christmas = document.getElementById("christmas");
+const languageButtons = document.querySelectorAll(".languages button");
+const progressUpdates = [];
+
+function setLanguage(language) {
+  const nl = language === "nl";
+  document.documentElement.lang = language;
+  languageButtons.forEach(button => button.setAttribute("aria-pressed", button.lang === language));
+  document.querySelector("nav").setAttribute("aria-label", nl ? "Hoofdnavigatie" : "Main navigation");
+  document.querySelector(".languages").setAttribute("aria-label", nl ? "Taal" : "Language");
+  const themeLabel = nl ? "Kerstthema" : "Christmas theme";
+  christmas.setAttribute("aria-label", themeLabel);
+  const tree = christmas.querySelector('[value="true"]');
+  tree.title = themeLabel;
+  tree.setAttribute("aria-label", themeLabel);
+  document.querySelectorAll("[data-nl]").forEach(node => {
+    node.dataset.en ??= node.textContent;
+    node.textContent = node.dataset[language];
+  });
+  document.title = document.querySelector(".brand span").textContent;
+  progressUpdates.forEach(update => update(false));
+}
+
+function add(parent, tag, text, className, nlText) {
+  const node = document.createElement(tag);
+  if (nlText) node.dataset.nl = nlText;
+  if (text) node.textContent = text;
+  if (className) node.className = className;
+  parent.append(node);
+  return node;
+}
+
+function warn(en, nl) {
+  const warning = document.querySelector("[role=alert]");
+  warning.dataset.en = en;
+  warning.dataset.nl = nl;
+  warning.textContent = warning.dataset[document.documentElement.lang];
+  warning.hidden = false;
+}
+
+function addAccountReview(card) {
+  const review = add(card, "figure", "", "review");
+  add(review, "h3", "Do I want to keep this account?", "", "Wil ik dit account behouden?");
+  const accounts = add(review, "ul");
+  const remove = add(accounts, "li");
+  add(remove, "strong", "No", "", "Nee");
+  add(remove, "b", "Delete the account on the website", "", "Verwijder het account op de website");
+
+  const keep = add(accounts, "li");
+  add(keep, "strong", "Yes", "", "Ja");
+  add(keep, "b", "Is the password strong and unique?", "", "Is het wachtwoord sterk en uniek?");
+  const passwords = add(keep, "ul");
+  const unchanged = add(passwords, "li");
+  add(unchanged, "strong", "Yes", "", "Ja");
+  add(unchanged, "b", "Keep the password", "", "Behoud het wachtwoord");
+  add(unchanged, "small", "If it's already saved in your password manager, you're done.", "",
+    "Staat het al in je wachtwoordmanager? Dan ben je klaar.");
+  const change = add(passwords, "li");
+  add(change, "strong", "No", "", "Nee");
+  add(change, "b", "Change the password", "", "Wijzig het wachtwoord");
+  add(change, "small", "Generate and save a new one. Do this for leaked passwords too.", "",
+    "Laat een nieuw wachtwoord maken en opslaan. Doe dit ook bij een gelekt wachtwoord.");
+}
+
+function buildChecklist(name, audit) {
+  const page = document.getElementById(name);
+  const key = "personal-security-checkup-v1:" + name;
+  let saved = [];
+  try {
+    const data = JSON.parse(localStorage.getItem(key) ?? "[]");
+    if (!Array.isArray(data)) throw new Error("Invalid progress");
+    saved = data;
+  } catch (error) {
+    warn("Saved progress couldn't be loaded. You can still use the checklists in this session.",
+      "Je voortgang kon niet worden geladen. Je kunt de controlelijsten wel blijven gebruiken.");
+  }
+
+  const heading = add(page, "h1");
+  add(heading, "span", audit.title, "", audit.nlTitle);
+  if (name === "advanced") {
+    heading.append(" ");
+    add(heading, "small", "(work in progress)", "", "(in ontwikkeling)");
+  }
+  add(page, "p", audit.intro, "", audit.nlIntro);
+  const summary = add(page, "article");
+  const row = add(summary, "div", "", "row");
+  const count = add(row, "span");
+  count.setAttribute("aria-live", "polite");
+  const percent = add(row, "strong");
+  const bar = add(summary, "progress");
+  const finish = add(page, "div", audit.finish, "note", audit.nlFinish);
+  const boxes = [];
+
+  function addTask(card, id, text, nlText, required = true) {
+    const label = add(card, "label");
+    const box = add(label, "input");
+    box.type = "checkbox";
+    box.required = required;
+    box.value = id;
+    box.checked = saved.includes(id);
+    boxes.push(box);
+    add(label, "span", text, "", nlText);
+  }
+
+  audit.groups.forEach((group, index) => {
+    const card = add(page, "article");
+    add(card, "div", `Step ${index + 1}`, "step", `Stap ${index + 1}`);
+    add(card, "h2", group.title, "", group.nlTitle);
+    add(card, "p", group.why, "", group.nlWhy);
+    if (group.links) {
+      const links = add(card, "div", "", "links");
+      for (const [title, url] of Object.entries(group.links)) {
+        const link = add(links, "a", title + " ↗", "", (dutchLinks[title] ?? title) + " ↗");
+        link.href = url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+      }
+    }
+    for (const [id, text] of Object.entries(group.tasks ?? {})) {
+      addTask(card, id, text, dutchTasks[name][id]);
+    }
+    if (name === "essential" && index === 0) {
+      addTask(card, "main2fa", "Required: turn on two-factor authentication (2FA) for your main email account.",
+        "Verplicht: zet tweestapsverificatie (2FA) aan voor je belangrijkste e-mailaccount.");
+      addTask(card, "biometricPasskey", "Optional but recommended: set up a passkey you unlock with your fingerprint or face.",
+        "Optioneel maar aanbevolen: stel een passkey in die je ontgrendelt met je vingerafdruk of gezicht.", false);
+    }
+    if (name === "essential" && group.tasks?.manager) {
+      addTask(card, "separateProfiles", "Recommended: keep work and personal logins in separate password managers or profiles so they don't get mixed up.",
+        "Aanbevolen: gebruik aparte wachtwoordmanagers of profielen om werk en privé gescheiden te houden.", false);
+    }
+    if (group.review) {
+      addAccountReview(card);
+      addTask(card, "reviewed", "I've reviewed all accounts and saved a strong, unique password for each password-based login I kept.",
+        "Ik heb alle accounts gecontroleerd. Voor elk behouden account met een wachtwoord heb ik een sterk, uniek wachtwoord opgeslagen.");
+    }
+  });
+
+  const required = boxes.filter(box => box.required);
+  function update(save) {
+    const done = required.filter(box => box.checked).length;
+    bar.max = required.length;
+    bar.value = done;
+    const nl = document.documentElement.lang === "nl";
+    bar.setAttribute("aria-label", nl ? `Voortgang: ${audit.nlTitle}` : audit.title + " progress");
+    count.textContent = name === "advanced"
+      ? (nl ? `${done} van ${required.length} voltooid` : `${done} of ${required.length} completed`)
+      : (nl ? `${done} van ${required.length} verplichte taken voltooid` : `${done} of ${required.length} required tasks completed`);
+    percent.textContent = Math.round(100 * done / required.length) + "%";
+    finish.hidden = done !== required.length;
+    if (save) {
+      try {
+        localStorage.setItem(key, JSON.stringify(boxes.filter(box => box.checked).map(box => box.value)));
+      } catch (error) {
+        warn("Progress couldn't be saved. Keep this page open to retain your checkmarks.",
+          "Je voortgang kon niet worden opgeslagen. Houd deze pagina open om je vinkjes te behouden.");
+      }
+    }
+  }
+
+  page.addEventListener("change", () => update(true));
+  const reset = add(page, "button", "Reset this checklist", "reset", "Deze lijst opnieuw beginnen");
+  reset.addEventListener("click", () => {
+    if (!confirm(document.documentElement.lang === "nl"
+      ? "Alle vinkjes op deze lijst wissen?" : "Clear all checkmarks on this checklist?")) return;
+    boxes.forEach(box => box.checked = false);
+    update(true);
+  });
+  progressUpdates.push(update);
+}
+
+for (const [name, audit] of Object.entries(audits)) buildChecklist(name, audit);
+
+let initialLanguage = "en";
+function setChristmas(enabled) {
+  document.documentElement.classList.toggle("christmas", enabled);
+  for (const button of christmas.children) {
+    button.setAttribute("aria-pressed", button.value === String(enabled));
+  }
+}
+
+christmas.addEventListener("click", event => {
+  if (!event.target.matches("button")) return;
+  const enabled = event.target.value === "true";
+  setChristmas(enabled);
+  try {
+    localStorage.setItem(christmasKey, String(enabled));
+  } catch (error) {
+    warn("Your theme couldn't be saved.", "Je thema kon niet worden opgeslagen.");
+  }
+});
+
+try {
+  if (localStorage.getItem(languageKey) === "nl") initialLanguage = "nl";
+  setChristmas(localStorage.getItem(christmasKey) !== "false");
+} catch (error) {
+  setChristmas(true);
+  warn("Browser storage is unavailable. Changes will only last for this session.",
+    "Browseropslag is niet beschikbaar. Wijzigingen blijven alleen tijdens deze sessie bewaard.");
+}
+setLanguage(initialLanguage);
+languageButtons.forEach(button => {
+  button.addEventListener("click", () => {
+    setLanguage(button.lang);
+    try {
+      localStorage.setItem(languageKey, button.lang);
+    } catch (error) {
+      warn("Your language preference couldn't be saved.", "Je taalkeuze kon niet worden opgeslagen.");
+    }
+  });
+});
+
+document.querySelectorAll("[data-page]").forEach(button => {
+  button.addEventListener("click", () => {
+    const name = button.dataset.page;
+    document.querySelectorAll("main section").forEach(page => page.hidden = page.id !== name);
+    document.querySelector("nav [aria-current]").removeAttribute("aria-current");
+    document.querySelector(`nav [data-page="${name}"]`).setAttribute("aria-current", "page");
+    window.scrollTo(0, 0);
+  });
+});
+</script>
+</body>
+</html>
